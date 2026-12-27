@@ -1,0 +1,28 @@
+name: Publicar web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.web.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Descomprimir la web
+        run: |
+          unzip -q pitchmaster_pro_web.zip -d sitio
+          test -f sitio/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sitio
+      - id: web
+        uses: actions/deploy-pages@v4
